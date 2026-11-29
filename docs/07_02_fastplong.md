@@ -239,6 +239,7 @@ Results grid:
 
 | Condition | Reads kept (%) | Bases kept (%) | Depth (bases ÷ 5.5 Mb) | N50 (bp) | Prediction correct? |
 |---|---|---|---|---|---|
+|   |   |   |   |   |   |
 
 ### Condition 1: No defaults
 
