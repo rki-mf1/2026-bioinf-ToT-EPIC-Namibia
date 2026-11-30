@@ -27,11 +27,11 @@ permalink: /quast/
 
 `QUAST` summarizes genome assemblies using metrics such as assembly length, number of contigs, largest contig, N50, L50, GC content, and ambiguous bases.
 
-This practical continues from the Flye lesson. It expects an assembly at:
+This practical continues from the Flye lesson. It expects the default-filter assembly at:
 
-```text
-analyses/flye/output/<sample>/assembly.fasta
-```
+`analyses/flye/output/<sample>_fastplong/assembly.fasta`
+
+You will first run QUAST on this assembly, then compare it with assemblies made from two other fastplong filtering thresholds for the same sample.
 
 {: .important }
 > QUAST describes assembly contiguity and composition, but it does not prove that an assembly is complete or biologically correct. A highly contiguous assembly can still contain contamination or misassemblies.
@@ -63,34 +63,17 @@ quast.py --version
 
 ## 2. Select a Flye assembly
 
-The Flye practical used one of the following ONT samples:
-
-```text
-AR-1049-GC
-AR-1049-MV
-AR-1054
-AR-1054-GC
-```
-
-Select the same sample. This example uses `AR-1049-MV`:
+Select the same sample. This example uses `AR-1049-GC_fastplong`:
 
 ```bash
-cd ~/2026-bioinf-ToT-EPIC-Namibia
+SAMPLE=AR-1049-GC
+ASSEMBLY="analyses/flye/output/${SAMPLE}_fastplong/assembly.fasta"
+OUTDIR="analyses/quast/output/${SAMPLE}_fastplong"
+LABELS="${SAMPLE}_fastplong_Flye"
 
-SAMPLE=AR-1049-MV
-ASSEMBLY="analyses/flye/output/${SAMPLE}/assembly.fasta"
-OUTDIR="analyses/quast/output/${SAMPLE}"
-
-mkdir -p analyses/quast/output
+mkdir -p "$OUTDIR"
 ls -lh "$ASSEMBLY"
 ```
-
-Confirm that the file contains FASTA records:
-
-```bash
-grep '^>' "$ASSEMBLY"
-```
-
 {: .note }
 > To analyse another isolate, change only the value assigned to `SAMPLE`.
 
@@ -102,17 +85,12 @@ Run QUAST with eight CPU threads:
 
 ```bash
 quast.py "$ASSEMBLY" \
-  --labels "${SAMPLE}_Flye" \
+  --labels "${LABELS}" \
   --threads 8 \
   -o "$OUTDIR"
 ```
 
-Check that the run completed and inspect the output files:
-
-```bash
-tail -n 20 "$OUTDIR/quast.log"
-ls -lh "$OUTDIR"
-```
+Check that the run completed and inspect the output files.
 
 The main reports are:
 
@@ -123,17 +101,6 @@ The main reports are:
 | `report.html` | Interactive report with tables and plots |
 | `icarus.html` | Interactive contig-size visualization |
 | `quast.log` | QUAST command and run log |
-
-Open the text report:
-
-```bash
-less "$OUTDIR/report.txt"
-```
-
-Press `q` to exit `less`.
-
-{: .task }
-> Confirm that `report.txt`, `report.tsv`, and `report.html` were created.
 
 ---
 
@@ -172,12 +139,9 @@ Check whether:
 
 ---
 
-## 5. Compare all four assemblies
+## 5. Compare assemblies
 
-{: .note }
-> This comparison requires Flye assemblies for all four isolates. The Flye tutorial demonstrates one isolate first; complete the same practical for the other isolates before running this comparison.
-
-After all four Flye assemblies have been generated, QUAST can compare them in one report.
+After all Flye assemblies from previous tutorial have been generated, QUAST can compare them in one report.
 
 Confirm that the assemblies exist:
 
@@ -185,24 +149,25 @@ Confirm that the assemblies exist:
 ls -lh analyses/flye/output/*/assembly.fasta
 ```
 
-Run the comparison:
+Use the default-filter assembly and the two assemblies you created with other fastplong filtering thresholds in the Flye practical. Replace `threshold_1` and `threshold_2` with the names of the output directories you used for those runs.
 
 ```bash
 quast.py \
-  analyses/flye/output/AR-1049-GC/assembly.fasta \
-  analyses/flye/output/AR-1049-MV/assembly.fasta \
-  analyses/flye/output/AR-1054/assembly.fasta \
-  analyses/flye/output/AR-1054-GC/assembly.fasta \
-  --labels AR-1049-GC,AR-1049-MV,AR-1054,AR-1054-GC \
+  "analyses/flye/output/${SAMPLE}_fastplong/assembly.fasta" \
+  "analyses/flye/output/${SAMPLE}_threshold_1/assembly.fasta" \
+  "analyses/flye/output/${SAMPLE}_threshold_2/assembly.fasta" \
+  --labels default,threshold_1,threshold_2 \
   --threads 8 \
-  -o analyses/quast/output/all_samples
-```
+  -o "analyses/quast/output/${SAMPLE}/comparison"
 
 Inspect the comparison report:
 
 ```bash
-less analyses/quast/output/all_samples/report.txt
+less "analyses/quast/output/${SAMPLE}/comparison/report.txt"
 ```
+
+{: .task }
+Compare the assembly size, number of contigs, largest contig, N50, and circularity information for the three filtering approaches. Which assembly looks most plausible? Explain your choice using several metrics, not N50 alone.
 
 When comparing assemblies, prefer results that combine:
 
@@ -218,16 +183,11 @@ When comparing assemblies, prefer results that combine:
 
 ---
 
-## Summary
+## 📌 Summary
 
-| Step | Command or file |
-|---|---|
-| Flye assembly | `analyses/flye/output/${SAMPLE}/assembly.fasta` |
-| Run QUAST | `quast.py "$ASSEMBLY" --threads 8 -o "$OUTDIR"` |
-| Text report | `analyses/quast/output/${SAMPLE}/report.txt` |
-| Tabular report | `analyses/quast/output/${SAMPLE}/report.tsv` |
-| Interactive report | `analyses/quast/output/${SAMPLE}/report.html` |
-| Compare all samples | `analyses/quast/output/all_samples/` |
+In this practical, you used `QUAST` to assess the Flye assembly made from the default fastplong output and compare it with assemblies made using two other filtering thresholds.
+
+Assembly metrics can help compare the results, but they do not prove that an assembly is complete or correct. Interpret QUAST together with the Flye output and the filtering settings used to produce each assembly.
 
 This practical uses reference-free QUAST because the dataset lesson does not download a reference genome. Reference-based metrics should only be added after selecting and documenting a suitable, closely related reference sequence.
 
