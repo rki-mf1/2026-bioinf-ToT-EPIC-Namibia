@@ -66,16 +66,15 @@ quast.py --version
 Select the same sample. This example uses `AR-1049-GC_fastplong`:
 
 ```bash
-SAMPLE=AR-1049-GC
-ASSEMBLY="analyses/flye/output/${SAMPLE}_fastplong/assembly.fasta"
-OUTDIR="analyses/quast/output/${SAMPLE}_fastplong"
-LABELS="${SAMPLE}_fastplong_Flye"
+ASSEMBLY="analyses/flye/output/AR-1049-GC_fastplong/assembly.fasta"
+OUTDIR="analyses/quast/output/AR-1049-GC_fastplong"
+LABELS="AR-1049-GC_fastplong_Flye"
 
 mkdir -p "$OUTDIR"
 ls -lh "$ASSEMBLY"
 ```
 {: .note }
-> To analyse another isolate, change only the value assigned to `SAMPLE`.
+> To analyze another isolate, change only these values.
 
 ---
 
@@ -153,21 +152,21 @@ Use the default-filter assembly and the two assemblies you created with other fa
 
 ```bash
 quast.py \
-  "analyses/flye/output/${SAMPLE}_fastplong/assembly.fasta" \
-  "analyses/flye/output/${SAMPLE}_threshold_1/assembly.fasta" \
-  "analyses/flye/output/${SAMPLE}_threshold_2/assembly.fasta" \
+  "analyses/flye/output/AR-1049-GC_fastplong/assembly.fasta" \
+  "analyses/flye/output/AR-1049-GC_threshold_1/assembly.fasta" \
+  "analyses/flye/output/AR-1049-GC_threshold_2/assembly.fasta" \
   --labels default,threshold_1,threshold_2 \
   --threads 8 \
-  -o "analyses/quast/output/${SAMPLE}/comparison"
+  -o "analyses/quast/output/AR-1049-GC_comparison"
 
 Inspect the comparison report:
 
 ```bash
-less "analyses/quast/output/${SAMPLE}/comparison/report.txt"
+less "analyses/quast/output/AR-1049-GC_comparison/report.txt"
 ```
 
 {: .task }
-Compare the assembly size, number of contigs, largest contig, N50, and circularity information for the three filtering approaches. Which assembly looks most plausible? Explain your choice using several metrics, not N50 alone.
+Compare the assembly size, number of contigs, largest contig, and N50 for the three filtering approaches. Which assembly looks most plausible? Explain your choice using several metrics, not N50 alone.
 
 When comparing assemblies, prefer results that combine:
 
